@@ -1,26 +1,345 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================
+   DESIGN TOKENS — Tailwind v4 @theme
+   ============================================================ */
+@theme {
+  /* ---- Neutral (Dark) scale ---- */
+  --color-neutral-1:  #0a0a0a;
+  --color-neutral-2:  #111111;
+  --color-neutral-3:  #1a1a1a;
+  --color-neutral-4:  #242424;
+  --color-neutral-5:  #2e2e2e;
+  --color-neutral-6:  #3a3a3a;
+  --color-neutral-7:  #4a4a4a;
+  --color-neutral-8:  #606060;
+  --color-neutral-9:  #888888;
+  --color-neutral-10: #aaaaaa;
+  --color-neutral-11: #cccccc;
+  --color-neutral-12: #f0f0f0;
+
+  /* ---- Primary (Grass Green) scale ---- */
+  --color-primary-1:  #050f05;
+  --color-primary-2:  #0a1a0a;
+  --color-primary-3:  #0d2b0e;
+  --color-primary-4:  #114014;
+  --color-primary-5:  #1a4e1b;
+  --color-primary-6:  #1b5e20;
+  --color-primary-7:  #43a047;
+  --color-primary-8:  #57b85c;
+  --color-primary-9:  #8ae28e;
+  --color-primary-10: #8ae28e;
+  --color-primary-11: #8ae28e;
+  --color-primary-12: #c8e6c9;
+
+  /* ---- Typography ---- */
+  --font-heading: 'Inter', sans-serif;
+  --font-sans:    var(--font-inter), 'Inter', sans-serif;
+  --font-serif-display: var(--font-display), 'Instrument Serif', serif;
+
+  /* ---- Animations ---- */
+  --animate-fade-up:       fade-up 0.5s ease-in-out forwards;
+  --animate-fade-down:     fade-down 0.5s ease-out forwards;
+  --animate-scroll-ticker: scroll-ticker 40s linear infinite;
+  --animate-bounce-arrow:  bounce-arrow 1s ease-in-out infinite;
+  --animate-count-up:      count-up 0.6s ease-out forwards;
+  --animate-button-gradient: button-gradient-rotate 3s linear infinite;
+  --animate-shimmer-slide:   shimmer-slide var(--speed) ease-in-out infinite alternate;
+  --animate-spin-around:     spin-around calc(var(--speed) * 2) infinite linear;
+  --animate-shine:           shine 8s ease-in-out infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ============================================================
+   KEYFRAMES
+   ============================================================ */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); filter: blur(8px); }
+  to   { opacity: 1; transform: translateY(0);    filter: blur(0);   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@keyframes fade-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0);     }
+}
+
+@keyframes bounce-arrow {
+  0%,  100% { transform: translateX(0);   }
+  50%        { transform: translateX(4px); }
+}
+
+@keyframes scroll-indicator {
+  0%   { transform: translateY(0);   opacity: 1; }
+  100% { transform: translateY(8px); opacity: 0; }
+}
+
+@keyframes scroll-ticker {
+  from { transform: translateX(0);    }
+  to   { transform: translateX(-50%); }
+}
+
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+@keyframes pulse-blur {
+  0%   { filter: blur(75px); }
+  50%  { filter: blur(90px); }
+  100% { filter: blur(75px); }
+}
+
+@property --button-gradient-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes button-gradient-rotate {
+  from { --button-gradient-angle: 0deg; }
+  to   { --button-gradient-angle: 360deg; }
+}
+
+@keyframes shimmer-slide {
+  to { transform: translate(calc(100cqw - 100%), 0); }
+}
+
+@keyframes spin-around {
+  0%   { transform: translateZ(0) rotate(0);    }
+  15%  { transform: translateZ(0) rotate(90deg); }
+  35%  { transform: translateZ(0) rotate(90deg); }
+  50%  { transform: translateZ(0) rotate(180deg);}
+  65%  { transform: translateZ(0) rotate(180deg);}
+  80%  { transform: translateZ(0) rotate(270deg);}
+  100% { transform: translateZ(0) rotate(360deg);}
+}
+
+@keyframes shine {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+@keyframes shine-sweep {
+  0%   { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(320%) skewX(-20deg); }
+}
+
+@keyframes accordion-open {
+  from { height: 0; opacity: 0; }
+  to   { height: var(--radix-accordion-content-height); opacity: 1; }
+}
+
+@keyframes accordion-close {
+  from { height: var(--radix-accordion-content-height); opacity: 1; }
+  to   { height: 0; opacity: 0; }
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #0a0a0a;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: inherit;
+  color: var(--color-neutral-11);
+  overflow-x: hidden;
+  font-family: 'Inter', sans-serif;
+}
+
+/* All page content sits above the fixed background */
+main,
+nav,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   THEME TRANSITION — light mode triggered by scroll
+   ============================================================ */
+html.theme-light {
+  background-color: #f5f5f5;
+  --color-neutral-1:  #f5f5f5;
+  --color-neutral-2:  #ebebeb;
+  --color-neutral-3:  #e0e0e0;
+  --color-neutral-4:  #d4d4d4;
+  --color-neutral-5:  #c4c4c4;
+  --color-neutral-6:  #a3a3a3;
+  --color-neutral-7:  #8a8a8a;
+  --color-neutral-8:  #737373;
+  --color-neutral-9:  #606060;
+  --color-neutral-10: #4a4a4a;
+  --color-neutral-11: #3a3a3a;
+  --color-neutral-12: #2e2e2e;
+}
+
+/* Hide grid + spotlight on light theme (they look odd on bright backgrounds) */
+html.theme-light .global-bg {
+  opacity: 0;
+}
+
+/* Contact card adapts to light theme */
+html.theme-light .contact-card {
+  background: linear-gradient(135deg, #e8e8e8 0%, #f0f0f0 100%) !important;
+  border-color: rgba(100, 100, 100, 0.25) !important;
+  transition: background 0.8s ease, border-color 0.8s ease;
+}
+
+/* Smooth theme transition — scoped to structural elements only */
+body,
+section,
+main,
+footer,
+nav,
+header {
+  transition: background-color 0.8s ease, color 0.8s ease;
+}
+
+/* ============================================================
+   CUSTOM UTILITY CLASSES
+   ============================================================ */
+
+/* Glassmorphism navbar */
+.glass-nav {
+  background: color-mix(in srgb, var(--color-neutral-1) 85%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: background 0.8s ease;
+}
+
+/* Gradient text utility */
+.gradient-text {
+  background: linear-gradient(135deg, #8ae28e 0%, #8ae28e 60%, #8ae28e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Feature card gradient border driven by mouse position */
+.feature-card-border {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: conic-gradient(
+    from var(--gradient-angle, 135deg) at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    transparent 0deg,
+    rgba(138, 226, 142, 0.7) 60deg,
+    transparent 120deg
+  );
+}
+
+.feature-card-group:hover .feature-card-border {
+  opacity: 1;
+}
+
+/* Mouse-tracking inner glow inside card */
+.feature-card-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 6.5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    280px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    rgba(138, 226, 142, 0.07),
+    transparent 70%
+  );
+}
+
+.feature-card-group:hover .feature-card-glow {
+  opacity: 1;
+}
+
+/* Scroll ticker */
+.ticker-track {
+  animation: scroll-ticker 40s linear infinite;
+  will-change: transform;
+}
+
+
+/* Mobile — centraliza todos os textos */
+@media (max-width: 767px) {
+  h1, h2, h3, h4, h5, h6, p, span, a, li, blockquote, label {
+    text-align: center;
+  }
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid #8ae28e;
+  outline-offset: 2px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar        { width: 5px; }
+::-webkit-scrollbar-track  { background: var(--color-neutral-1); }
+::-webkit-scrollbar-thumb  { background: var(--color-neutral-6); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #8ae28e; }
+
+/* Text selection */
+::selection {
+  background: rgba(138, 226, 142, 0.25);
+  color: #f0f0f0;
+}
+
+/* Hide Spline watermark */
+#tecnologia a[href*="spline"],
+#tecnologia [style*="bottom"][style*="right"] > a {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
+
+/* Accordion animations (Radix UI) */
+[data-radix-accordion-content] { overflow: hidden; }
+[data-radix-accordion-content][data-state='open']   { animation: accordion-open  0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+[data-radix-accordion-content][data-state='closed'] { animation: accordion-close 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Timeline progress */
+.timeline-progress {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.5px;
+  background: #8ae28e;
+  transform: translateX(-50%);
+  transition: height 0.4s ease;
+}
+
+/* Scroll indicator dot */
+.scroll-dot {
+  animation: scroll-indicator 1.4s ease-in-out infinite;
+}
+
+/* WebGPU Scene animations */
+@keyframes webgpu-word-in {
+  0%   { opacity: 0; transform: translateY(30px) skewY(4deg); filter: blur(6px); }
+  100% { opacity: 1; transform: translateY(0) skewY(0deg);    filter: blur(0);   }
+}
+
+@keyframes webgpu-subtitle-in {
+  0%   { opacity: 0; transform: translateY(16px); filter: blur(4px); }
+  100% { opacity: 1; transform: translateY(0);    filter: blur(0);   }
+}
+
+.webgpu-fade-in {
+  animation: webgpu-word-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.webgpu-fade-in-subtitle {
+  animation: webgpu-subtitle-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
